@@ -20,6 +20,8 @@ import {
   Cpu
 } from 'lucide-react';
 
+const WEBHOOK_URL = 'https://n8n.srv981435.hstgr.cloud/webhook/d796cf99-7a34-4d10-b2cd-82fbdc589600';
+
 interface FormData {
   // Section 0: Current State & Future Vision
   currentBusiness: string;
@@ -102,7 +104,6 @@ interface FormData {
   credentialsLogos: string;
   funnelTypeFinal: string;
   funnelPricingFinal: string;
-  webhookUrl: string;
 }
 
 const initialFormData: FormData = {
@@ -180,8 +181,7 @@ const initialFormData: FormData = {
   speakerDesignation: '',
   credentialsLogos: '',
   funnelTypeFinal: '',
-  funnelPricingFinal: '',
-  webhookUrl: ''
+  funnelPricingFinal: ''
 };
 
 function App() {
@@ -250,7 +250,6 @@ function App() {
 
   const nextStep = () => {
     if (validateStep(currentStep)) {
-      if (currentStep === 5) sendToWebhook();
       setCurrentStep(prev => Math.min(prev + 1, totalSteps));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -262,10 +261,9 @@ function App() {
   };
 
   const sendToWebhook = async () => {
-    if (!formData.webhookUrl.trim()) return;
     setWebhookStatus('sending');
     try {
-      const res = await fetch(formData.webhookUrl, {
+      const res = await fetch(WEBHOOK_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ briefId, timestamp: new Date().toISOString(), ...formData })
@@ -275,6 +273,19 @@ function App() {
       setWebhookStatus('error');
     }
   };
+
+  useEffect(() => {
+    if (currentStep !== 6) return;
+    const timer = setTimeout(() => sendToWebhook(), 1500);
+    return () => clearTimeout(timer);
+  }, [
+    currentStep,
+    formData.speakerName,
+    formData.speakerDesignation,
+    formData.credentialsLogos,
+    formData.funnelTypeFinal,
+    formData.funnelPricingFinal
+  ]);
 
   const calculateProgress = (): number => {
     const stepFields: (keyof FormData)[][] = [
@@ -1368,10 +1379,10 @@ function Step6({ formData, updateFormData, briefId, webhookStatus, onResend, onE
             <input type="text" className="form-input" placeholder="e.g. Paid — ₹999 front-end" value={formData.funnelPricingFinal} onChange={e => updateFormData('funnelPricingFinal', e.target.value)} />
           </FormField>
         </div>
-        <FormField label="n8n Webhook URL (for CRM submission)">
-          <input type="url" className="form-input mt-4" placeholder="https://your-n8n-instance.com/webhook/onboarding" value={formData.webhookUrl} onChange={e => updateFormData('webhookUrl', e.target.value)} />
-          <p className="text-xs text-slate-400 mt-1">All form data will be sent as a POST request to this URL</p>
-        </FormField>
+        <p className="text-sm text-slate-500 mt-4 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-sky-500 shrink-0" />
+          Your brief will be automatically submitted to our CRM when you reach this step.
+        </p>
       </div>
 
       {/* Two-col layout */}
