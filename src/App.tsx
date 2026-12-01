@@ -20,7 +20,7 @@ import {
   Cpu
 } from 'lucide-react';
 
-const WEBHOOK_URL = 'https://n8n.srv981435.hstgr.cloud/webhook/d796cf99-7a34-4d10-b2cd-82fbdc589600';
+const WEBHOOK_URL = 'https://venomsai.app.n8n.cloud/webhook-test/d796cf99-7a34-4d10-b2cd-82fbdc589600';
 
 interface FormData {
   // Section 0: Current State & Future Vision
